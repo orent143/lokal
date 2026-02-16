@@ -1,37 +1,53 @@
 <template>
-      <div ref="mapContainer" class="map-container"></div>
+  <div ref="mapContainer" class="map-container"></div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import { ref, onMounted, onUnmounted } from 'vue'
+import maplibregl from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
 
-const mapContainer = ref(null);
-let map = null;
+const mapContainer = ref(null)
+let map = null
 
 onMounted(() => {
-  map = new maplibregl.Map({
-    container: mapContainer.value,
-    style: 'https://api.maptiler.com', // Replace with your map style URL and API key
-    center: [16.6266, 49.2126], // Starting position [lng, lat]
-    zoom: 10,
-  });
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const { longitude, latitude } = position.coords
 
-  // Optional: Add navigation controls
-  map.addControl(new maplibregl.NavigationControl(), 'top-right');
-});
+      map = new maplibregl.Map({
+      container: mapContainer.value,
+      style: `https://api.maptiler.com/maps/streets-v4/style.json?key=${import.meta.env.VITE_MAPTILER_KEY}`,
+      center: [longitude, latitude],
+        zoom: 16,
+        pitch: 60,
+        bearing: -20,
+        antialias:true
+      })
+
+      map.addControl(
+        new maplibregl.GeolocateControl({
+          positionOptions: { enableHighAccuracy: true },
+          trackUserLocation: true
+        })
+      )
+    },
+    (error) => {
+      console.error("Geolocation failed:", error)
+    }
+  )
+})
 
 onUnmounted(() => {
   if (map) {
-    map.remove();
+    map.remove()
   }
-});
+})
 </script>
 
 <style scoped>
 .map-container {
-  height: 500px;
+  height: 1000px;
   width: 100%;
 }
 </style>
